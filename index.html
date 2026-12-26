@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f7a4d">
+<title>أخف — متابعة الوزن والسعرات</title>
+<style>
+:root{
+  --bg:#f4f6f5; --card:#fff; --ink:#12211b; --muted:#68796f; --line:#e3e9e5;
+  --acc:#0f7a4d; --acc-soft:#e6f4ec; --warn:#b3261e; --warn-soft:#fdecea;
+  --shadow:0 1px 2px rgba(16,40,30,.06),0 8px 24px rgba(16,40,30,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  font-size:16px;line-height:1.55;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+header.top{
+  position:sticky;top:0;z-index:20;background:rgba(244,246,245,.92);
+  backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line);
+}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.2px}
+.dot{width:26px;height:26px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900}
+.today{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);margin:12px 0}
+h2{font-size:16px;margin:0 0 10px;font-weight:800}
+h3{font-size:15px;margin:0;font-weight:700}
+small,.muted{color:var(--muted)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--acc);color:#fff;border:0;border-radius:14px;
+  padding:13px 18px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;width:100%;
+}
+.btn.sec{background:var(--acc-soft);color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn:active{transform:scale(.99)}
+input,select,button{font-family:inherit}
+input[type=text],input[type=number],select{
+  width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:13px;
+  font-size:16px;background:#fbfcfb;color:var(--ink)
+}
+input:focus,select:focus{outline:2px solid var(--acc-soft);border-color:var(--acc)}
+label.fld{display:block;margin:10px 0}
+label.fld span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+/* ring */
+.ringwrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;flex:0 0 132px;width:132px;height:132px}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .mid b{display:block;font-size:30px;line-height:1;font-weight:900}
+.ring .mid span{font-size:11px;color:var(--muted)}
+.kstats{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kstat{background:#fafcfb;border:1px solid var(--line);border-radius:13px;padding:8px 10px}
+.kstat b{display:block;font-size:17px;font-weight:800}
+.kstat span{font-size:11px;color:var(--muted)}
+.macros{display:flex;gap:8px;margin-top:12px}
+.macro{flex:1;background:#fafcfb;border:1px solid var(--line);border-radius:12px;padding:7px 8px;text-align:center}
+.macro b{display:block;font-size:15px}
+.macro span{font-size:11px;color:var(--muted)}
+/* meals */
+.meal{margin-top:10px}
+.meal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.meal-head .nm{font-weight:800}
+.meal-head .kc{font-size:13px;color:var(--muted)}
+.meal-head button{
+  background:var(--acc-soft);color:var(--acc);border:0;border-radius:11px;
+  padding:8px 13px;font-size:14px;font-weight:800;cursor:pointer
+}
+.eitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.eitem .t{flex:1;min-width:0}
+.eitem .t b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eitem .t span{font-size:12px;color:var(--muted)}
+.eitem .k{font-weight:800;font-size:15px;white-space:nowrap}
+.eitem .del{background:none;border:0;color:#b3bfb8;font-size:19px;padding:6px 2px;cursor:pointer}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+/* nav */
+nav.tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(8px)
+}
+nav.tabs .in{max-width:520px;margin:0 auto;display:flex}
+nav.tabs button{
+  flex:1;background:none;border:0;padding:8px 0 6px;color:var(--muted);
+  font-size:12px;font-weight:700;display:grid;gap:2px;justify-items:center;cursor:pointer
+}
+nav.tabs button .ic{font-size:19px;line-height:1}
+nav.tabs button.on{color:var(--acc)}
+/* sheet */
+.sheet{
+  position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom)
+}
+.sheet.open{display:flex}
+.sheet .sh-top{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);
+  background:#fff;position:sticky;top:0
+}
+.sheet .sh-top b{flex:1;font-size:16px}
+.sheet .sh-top button{background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;padding:0 4px}
+.sheet .sh-body{flex:1;overflow-y:auto;padding:12px 14px 24px}
+.sheet .inner{max-width:520px;margin:0 auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer
+}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.frow{display:flex;align-items:center;gap:10px;padding:12px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer}
+.frow .t{flex:1;min-width:0}
+.frow .t b{display:block;font-weight:700;font-size:15px}
+.frow .t span{font-size:12px;color:var(--muted)}
+.frow .k{font-weight:800;font-size:14px;color:var(--acc);white-space:nowrap}
+.qtyrow{display:flex;align-items:center;gap:14px;justify-content:center;margin:14px 0}
+.stepper{display:flex;align-items:center;gap:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stepper button{background:none;border:0;width:46px;height:46px;font-size:22px;color:var(--acc);cursor:pointer}
+.stepper input{width:64px;text-align:center;border:0;background:none;font-size:18px;font-weight:800;padding:0}
+.bigk{text-align:center;margin:6px 0 2px}
+.bigk b{font-size:34px;font-weight:900;display:block;line-height:1.1}
+.bigk span{font-size:12px;color:var(--muted)}
+/* weight */
+.wgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.wcell{background:#fafcfb;border:1px solid var(--line);border-radius:13px;padding:10px;text-align:center}
+.wcell b{display:block;font-size:19px;font-weight:900}
+.wcell span{font-size:11px;color:var(--muted)}
+.bar{height:10px;background:#e9efeb;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0f7a4d,#3fbb84);border-radius:99px}
+.chart{width:100%;height:auto;display:block}
+.hist{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.hist button{background:none;border:0;color:#b3bfb8;font-size:18px;cursor:pointer}
+/* onboarding */
+.onb h1{font-size:24px;margin:8px 0 4px}
+.onb p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.seg{display:flex;gap:8px}
+.seg button{
+  flex:1;background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 8px;
+  font-size:14px;font-weight:700;color:var(--muted);cursor:pointer
+}
+.seg button.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.note{background:var(--acc-soft);border:1px solid #cfe9db;border-radius:14px;padding:11px 12px;font-size:13px;color:#0b5c3a}
+.danger{background:var(--warn-soft);border:1px solid #f6cfcb;border-radius:14px;padding:11px 12px;font-size:13px;color:#7a1d17}
+.src{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.src b{display:block}
+.src a{color:var(--acc);font-size:13px;display:block;direction:ltr;text-align:left;word-break:break-word;margin-top:2px}
+/* celebration + share */
+.overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:radial-gradient(circle at 50% 20%,#e8f7ee 0%,#f4f6f5 60%,#eef2ef 100%)}
+.overlay.open{display:flex}
+.cele{max-width:420px;width:100%;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px 20px;text-align:center;box-shadow:0 18px 50px rgba(16,40,30,.18);position:relative;overflow:hidden}
+.cele .em{font-size:56px;line-height:1;margin-bottom:6px}
+.cele .big{font-size:44px;font-weight:900;color:var(--acc);line-height:1.1;margin:4px 0}
+.cele .msg{font-size:18px;font-weight:700;margin:10px 0 4px;line-height:1.5}
+.cele .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.cele .row{display:flex;gap:8px}
+.cele .row .btn{padding:12px 10px;font-size:15px}
+.spark{position:absolute;font-size:22px;opacity:.85;pointer-events:none;animation:pop .9s ease-out both}
+@keyframes pop{0%{transform:scale(.2) translateY(10px);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:.9}}
+.sharebox{max-width:420px;width:100%;background:#fff;border-radius:22px;padding:16px;box-shadow:0 18px 50px rgba(16,40,30,.18)}
+.sharebox img{width:100%;border-radius:14px;display:block;border:1px solid var(--line)}
+.toggle{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px}
+.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));
+  background:#12211b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .18s;max-width:90vw;text-align:center
+}
+.toast.show{opacity:1}
+.tag{font-size:11px;color:var(--muted);background:#f1f4f2;border-radius:6px;padding:1px 5px;margin-inline-start:6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="dot">أ</span> أخف</div>
+  <div class="today" id="todayLbl"></div>
+</div></header>
+
+<main id="app" class="wrap"></main>
+
+<nav class="tabs" id="tabs">
+  <div class="in">
+    <button data-tab="today" class="on"><span class="ic">◎</span>النهاردة</button>
+    <button data-tab="weight"><span class="ic">📉</span>وزني</button>
+    <button data-tab="about"><span class="ic">ℹ︎</span>الأرقام</button>
+  </div>
+</nav>
+
+<div class="sheet" id="sheet"><div class="sh-top"><b id="sheetTitle"></b><button id="sheetClose">✕</button></div><div class="sh-body"><div class="inner" id="sheetBody"></div></div></div>
+<div class="overlay" id="cele"><div class="cele" id="celeBox"></div></div>
+<div class="overlay" id="shareOv"><div class="sharebox" id="shareBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const FOODS = [{"id":"Beans,broad (foal medames)","ar":"فول مدمس","cat":"فطار","k":98.0,"p":5.6,"c":17.2,"f":0.7,"src":"FCT","units":[{"l":"طبق صغير","g":150},{"l":"طبق","g":250},{"l":"ملعقة كبيرة","g":25}]},{"id":"beans,broad (taamia),fried","ar":"طعمية (مقلية)","cat":"فطار","k":355.0,"p":10.9,"c":32.6,"f":20.1,"src":"FCT","units":[{"l":"حبة","g":20},{"l":"3 حبات","g":60}]},{"id":"Eggs , Chicken whole","ar":"بيض مسلوق","cat":"فطار","k":149.0,"p":12.6,"c":0.3,"f":10.8,"src":"FCT","units":[{"l":"بيضة","g":50},{"l":"2 بيضة","g":100}]},{"id":"Omelet ( Ijaa)","ar":"عجة (بيض بالطماطم)","cat":"فطار","k":148.0,"p":9.9,"c":3.5,"f":10.5,"src":"FCT","units":[{"l":"طبق صغير","g":120},{"l":"طبق","g":200}]},{"id":"Cheese white","ar":"جبنة بيضاء","cat":"فطار","k":256.0,"p":16.3,"c":3.2,"f":19.8,"src":"FCT","units":[{"l":"قطعة","g":30},{"l":"شريحة","g":20}]},{"id":"Cheese white half cream","ar":"جبنة بيضاء نص دسم","cat":"فطار","k":151.0,"p":13.0,"c":4.6,"f":8.9,"src":"FCT","units":[{"l":"قطعة","g":30}]},{"id":"Cheese, Karesh","ar":"جبنة قريش","cat":"فطار","k":100.0,"p":13.0,"c":4.1,"f":3.5,"src":"FCT","units":[{"l":"طبق صغير","g":100},{"l":"ملعقة كبيرة","g":30}]},{"id":"Cheese, Karesh low fat","ar":"جبنة قريش لايت","cat":"فطار","k":91.0,"p":19.0,"c":2.7,"f":0.5,"src":"FCT","units":[{"l":"طبق صغير","g":100},{"l":"ملعقة كبيرة","g":30}]},{"id":"Youghurt","ar":"زبادي","cat":"فطار","k":64.0,"p":3.4,"c":5.5,"f":3.2,"src":"FCT","units":[{"l":"علبة","g":105},{"l":"كوباية","g":200}]},{"id":"Youghurt , low fat","ar":"زبادي لايت","cat":"فطار","k":50.0,"p":4.0,"c":6.4,"f":0.9,"src":"FCT","units":[{"l":"علبة","g":105},{"l":"كوباية","g":200}]},{"id":"Milk full cream","ar":"لبن كامل الدسم","cat":"فطار","k":64.0,"p":3.3,"c":4.7,"f":3.5,"src":"FCT","units":[{"l":"كوباية","g":200},{"l":"كوباية كبيرة","g":300}]},{"id":"Milk low fat Skimmed","ar":"لبن خالي الدسم","cat":"فطار","k":41.0,"p":3.5,"c":5.3,"f":0.6,"src":"FCT","units":[{"l":"كوباية","g":200}]},{"id":"Fermented Milk","ar":"لبن رايب","cat":"فطار","k":62.0,"p":3.8,"c":4.5,"f":3.2,"src":"FCT","units":[{"l":"كوباية","g":200}]},{"id":"Bread,Baladi","ar":"عيش بلدي","cat":"فطار","k":254.0,"p":8.8,"c":52.5,"f":1.0,"src":"FCT","units":[{"l":"رغيف","g":90},{"l":"نص رغيف","g":45}]},{"id":"Bread,shemi","ar":"عيش شامي / فينو","cat":"فطار","k":292.0,"p":8.6,"c":62.3,"f":0.9,"src":"FCT","units":[{"l":"رغيف","g":60}]},{"id":"Bread,lebanese","ar":"عيش لبناني","cat":"فطار","k":311.0,"p":9.2,"c":66.9,"f":0.7,"src":"FCT","units":[{"l":"رغيف","g":40}]},{"id":"Bread,sliced (White toast)","ar":"توست أبيض","cat":"فطار","k":270.0,"p":8.4,"c":55.6,"f":1.5,"src":"FCT","units":[{"l":"شريحة","g":28},{"l":"2 شريحة","g":56}]},{"id":"Halawa Tahinia","ar":"حلاوة طحينية","cat":"فطار","k":520.0,"p":11.2,"c":57.0,"f":27.5,"src":"FCT","units":[{"l":"قطعة","g":30},{"l":"ملعقة كبيرة","g":20}]},{"id":"Honey","ar":"عسل","cat":"فطار","k":329.0,"p":0.3,"c":82.0,"f":0.0,"src":"FCT","units":[{"l":"ملعقة كبيرة","g":20},{"l":"ملعقة صغيرة","g":7}]},{"id":"Jam","ar":"مربى","cat":"فطار","k":283.0,"p":0.7,"c":69.7,"f":0.1,"src":"FCT","units":[{"l":"ملعقة كبيرة","g":20}]},{"id":"Butter ( unsalted)","ar":"زبدة","cat":"فطار","k":742.0,"p":0.7,"c":0.3,"f":82.0,"src":"FCT","units":[{"l":"ملعقة صغيرة","g":5},{"l":"ملعقة كبيرة","g":14}]},{"id":"Oil ( Vegtables)","ar":"زيت","cat":"فطار","k":899.0,"p":0.0,"c":0.0,"f":99.9,"src":"FCT","units":[{"l":"ملعقة صغيرة","g":5},{"l":"ملعقة كبيرة","g":14}]},{"id":"sesame butter (Tehina)","ar":"طحينة","cat":"فطار","k":660.0,"p":20.0,"c":10.0,"f":60.0,"src":"FCT","units":[{"l":"ملعقة كبيرة","g":15}]},{"id":"Olives,black pickled","ar":"زيتون أسود","cat":"فطار","k":158.0,"p":1.5,"c":10.9,"f":12.0,"src":"FCT","units":[{"l":"5 حبات","g":20}]},{"id":"Olives,green pickled","ar":"زيتون أخضر","cat":"فطار","k":88.0,"p":1.0,"c":2.9,"f":8.0,"src":"FCT","units":[{"l":"5 حبات","g":20}]},{"id":"Sugar, sucrose","ar":"سكر","cat":"فطار","k":398.0,"p":0.0,"c":99.5,"f":0.0,"src":"FCT","units":[{"l":"ملعقة صغيرة","g":4},{"l":"ملعقة كبيرة","g":12}]},{"id":"Rice (Koshari)","ar":"كشري","cat":"غدا","k":172.0,"p":6.5,"c":24.7,"f":5.2,"src":"FCT","units":[{"l":"طبق صغير","g":250},{"l":"طبق","g":400}]},{"id":"Rice,grains (Long)","ar":"أرز نيء (قبل الطبخ)","cat":"غدا","k":357.0,"p":8.7,"c":78.7,"f":0.8,"src":"FCT","units":[{"l":"كوباية","g":180}]},{"id":"Macaroni/Tomato,cooked","ar":"مكرونة بالصلصة","cat":"غدا","k":169.0,"p":5.0,"c":30.5,"f":3.0,"src":"FCT","units":[{"l":"طبق صغير","g":200},{"l":"طبق","g":320}]},{"id":"Macaroni/Tomato/meat,cooked","ar":"مكرونة بالصلصة واللحمة","cat":"غدا","k":175.0,"p":6.8,"c":24.4,"f":5.6,"src":"FCT","units":[{"l":"طبق صغير","g":200},{"l":"طبق","g":320}]},{"id":"Jew s mallow,cooked","ar":"ملوخية مطبوخة","cat":"غدا","k":91.0,"p":3.5,"c":5.7,"f":6.0,"src":"FCT","units":[{"l":"طبق صغير","g":200},{"l":"طبق","g":300}]},{"id":"Grape leaves,rice stuff","ar":"محشي ورق عنب","cat":"غدا","k":131.0,"p":4.0,"c":19.4,"f":4.2,"src":"FCT","units":[{"l":"5 قطع","g":200},{"l":"10 قطع","g":400}]},{"id":"Squash,rice stuff","ar":"محشي كوسة","cat":"غدا","k":103.0,"p":2.1,"c":17.6,"f":2.7,"src":"FCT","units":[{"l":"3 قطع","g":300}]},{"id":"Eggplant,rice stuff","ar":"محشي باذنجان","cat":"غدا","k":126.0,"p":3.0,"c":19.5,"f":4.0,"src":"FCT","units":[{"l":"3 قطع","g":300}]},{"id":"Cabbage,rice stuff","ar":"محشي كرنب","cat":"غدا","k":127.0,"p":3.5,"c":19.2,"f":4.0,"src":"FCT","units":[{"l":"3 قطع","g":300}]},{"id":"Cabbage,rice/meat stuff","ar":"محشي كرنب باللحمة","cat":"غدا","k":140.0,"p":5.0,"c":16.1,"f":6.2,"src":"FCT","units":[{"l":"3 قطع","g":300}]},{"id":"Okra,cooked","ar":"بامية مطبوخة","cat":"غدا","k":72.0,"p":2.8,"c":7.2,"f":3.6,"src":"FCT","units":[{"l":"طبق صغير","g":200},{"l":"طبق","g":300}]},{"id":"Okra,cooked with meat","ar":"بامية باللحمة","cat":"غدا","k":89.0,"p":5.1,"c":5.8,"f":5.0,"src":"FCT","units":[{"l":"طبق","g":300}]},{"id":"Eggplant,fired","ar":"باذنجان مقلي","cat":"غدا","k":175.0,"p":1.5,"c":3.9,"f":17.0,"src":"FCT","units":[{"l":"طبق صغير","g":150}]},{"id":"potatoes,fries","ar":"بطاطس محمرة","cat":"غدا","k":281.0,"p":4.1,"c":33.4,"f":14.5,"src":"FCT","units":[{"l":"طبق صغير","g":100},{"l":"طبق","g":200}]},{"id":"chicken,  grilled","ar":"فراخ مشوية","cat":"غدا","k":213.0,"p":21.2,"c":0.9,"f":13.8,"src":"FCT","units":[{"l":"ربع فرخة","g":250},{"l":"صدر","g":150},{"l":"ورك","g":120}]},{"id":"chicken,  boiled","ar":"فراخ مسلوقة","cat":"غدا","k":193.0,"p":21.6,"c":0.3,"f":11.7,"src":"FCT","units":[{"l":"ربع فرخة","g":250},{"l":"صدر","g":150}]},{"id":"chicken,  fried","ar":"فراخ مقلية","cat":"غدا","k":316.0,"p":22.4,"c":6.6,"f":22.2,"src":"FCT","units":[{"l":"قطعة","g":120}]},{"id":"Beef , meat","ar":"لحمة بقري","cat":"غدا","k":186.0,"p":19.6,"c":0.0,"f":11.9,"src":"FCT","units":[{"l":"قطعة","g":120}]},{"id":"Beef , meat ( Kofta , Grilled)","ar":"كفتة مشوية","cat":"غدا","k":271.0,"p":21.2,"c":5.5,"f":18.2,"src":"FCT","units":[{"l":"سيخ","g":100},{"l":"2 سيخ","g":200}]},{"id":"lamb, meat ( Kabab)","ar":"كباب","cat":"غدا","k":273.0,"p":23.0,"c":1.8,"f":19.3,"src":"FCT","units":[{"l":"سيخ","g":100}]},{"id":"Tilapia, grilled","ar":"سمك بلطي مشوي","cat":"غدا","k":121.0,"p":22.5,"c":1.9,"f":2.6,"src":"FCT","units":[{"l":"قطعة","g":150}]},{"id":"Tilapia, fried","ar":"سمك مقلي","cat":"غدا","k":233.0,"p":20.0,"c":4.4,"f":15.0,"src":"FCT","units":[{"l":"قطعة","g":150}]},{"id":"Shrimp","ar":"جمبري","cat":"غدا","k":88.0,"p":19.5,"c":0.5,"f":0.9,"src":"FCT","units":[{"l":"طبق صغير","g":100}]},{"id":"Tuna canned","ar":"تونة معلبة","cat":"غدا","k":267.0,"p":24.6,"c":0.4,"f":18.5,"src":"FCT","units":[{"l":"علبة صغيرة","g":80},{"l":"علبة","g":140}]},{"id":"Lentils,peeled soup","ar":"شوربة عدس","cat":"غدا","k":68.0,"p":4.8,"c":8.8,"f":1.5,"src":"FCT","units":[{"l":"طبق","g":250}]},{"id":"Chickpeas,(Homos sham)","ar":"حمص شام","cat":"غدا","k":138.0,"p":7.6,"c":23.9,"f":1.6,"src":"FCT","units":[{"l":"طبق صغير","g":150}]},{"id":"Beans,kidney white,cooked","ar":"فاصوليا بيضاء","cat":"غدا","k":134.0,"p":8.9,"c":19.3,"f":2.4,"src":"FCT","units":[{"l":"طبق","g":250}]},{"id":"Cowpeas,cooked","ar":"لوبيا","cat":"غدا","k":131.0,"p":8.5,"c":16.4,"f":3.5,"src":"FCT","units":[{"l":"طبق","g":250}]},{"id":"Spinach,cooked","ar":"سبانخ مطبوخة","cat":"غدا","k":57.0,"p":2.0,"c":3.4,"f":3.9,"src":"FCT","units":[{"l":"طبق صغير","g":200}]},{"id":"Peas/carrot,cooked","ar":"بسلة بالجزر","cat":"غدا","k":62.0,"p":4.1,"c":4.7,"f":3.0,"src":"FCT","units":[{"l":"طبق صغير","g":200}]},{"id":"Mallow,cooked","ar":"خبيزة","cat":"غدا","k":99.0,"p":3.0,"c":9.1,"f":5.6,"src":"FCT","units":[{"l":"طبق صغير","g":200}]},{"id":"Colocasia,coocked","ar":"قلقاس","cat":"غدا","k":91.0,"p":2.5,"c":10.3,"f":4.4,"src":"FCT","units":[{"l":"طبق صغير","g":200}]},{"id":"Wheat,rubbed,cooked","ar":"فريك","cat":"غدا","k":199.0,"p":5.3,"c":35.4,"f":4.0,"src":"FCT","units":[{"l":"طبق صغير","g":200}]},{"id":"Wheat,Koskos plain","ar":"كسكسي","cat":"غدا","k":213.0,"p":5.8,"c":45.8,"f":0.7,"src":"FCT","units":[{"l":"طبق صغير","g":200}]},{"id":"Cauliflower","ar":"قرنبيط","cat":"غدا","k":28.0,"p":2.3,"c":4.1,"f":0.3,"src":"FCT","units":[{"l":"طبق صغير","g":150}]},{"id":"Cucumber","ar":"خيار","cat":"خضار وفاكهة","k":16.0,"p":0.7,"c":4.1,"f":0.1,"src":"FCT","units":[{"l":"حبة","g":100}]},{"id":"Tomatoes","ar":"طماطم","cat":"خضار وفاكهة","k":20.0,"p":1.1,"c":3.1,"f":0.3,"src":"FCT","units":[{"l":"حبة","g":120}]},{"id":"Lettuce,leaves","ar":"خس","cat":"خضار وفاكهة","k":16.0,"p":1.1,"c":2.1,"f":0.3,"src":"FCT","units":[{"l":"طبق صغير","g":80}]},{"id":"Garden rocket","ar":"جرجير","cat":"خضار وفاكهة","k":32.0,"p":2.5,"c":4.4,"f":0.5,"src":"FCT","units":[{"l":"طبق صغير","g":50}]},{"id":"Carrots","ar":"جزر","cat":"خضار وفاكهة","k":36.0,"p":1.2,"c":7.4,"f":0.2,"src":"FCT","units":[{"l":"حبة","g":70}]},{"id":"Apples","ar":"تفاح","cat":"خضار وفاكهة","k":57.0,"p":0.4,"c":13.5,"f":0.2,"src":"FCT","units":[{"l":"تفاحة","g":180}]},{"id":"Bananas","ar":"موز","cat":"خضار وفاكهة","k":95.0,"p":1.3,"c":21.7,"f":0.3,"src":"FCT","units":[{"l":"موزة","g":120}]},{"id":"Oranges","ar":"برتقان","cat":"خضار وفاكهة","k":56.0,"p":1.1,"c":12.1,"f":0.3,"src":"FCT","units":[{"l":"برتقانة","g":140}]},{"id":"Watermelons","ar":"بطيخ","cat":"خضار وفاكهة","k":26.0,"p":0.4,"c":5.9,"f":0.1,"src":"FCT","units":[{"l":"شريحة","g":280}]},{"id":"Grapes,seedless","ar":"عنب","cat":"خضار وفاكهة","k":77.0,"p":0.6,"c":17.2,"f":0.6,"src":"FCT","units":[{"l":"عنقود","g":100}]},{"id":"Mangos","ar":"مانجو","cat":"خضار وفاكهة","k":68.0,"p":0.8,"c":15.5,"f":0.3,"src":"FCT","units":[{"l":"مانجة","g":200}]},{"id":"Strawberries","ar":"فراولة","cat":"خضار وفاكهة","k":34.0,"p":0.8,"c":6.7,"f":0.4,"src":"FCT","units":[{"l":"كوباية","g":150}]},{"id":"Pears","ar":"كمثرى","cat":"خضار وفاكهة","k":58.0,"p":0.3,"c":13.7,"f":0.2,"src":"FCT","units":[{"l":"ثمرة","g":170}]},{"id":"Peaches","ar":"خوخ","cat":"خضار وفاكهة","k":51.0,"p":0.7,"c":11.7,"f":0.2,"src":"FCT","units":[{"l":"خوخة","g":150}]},{"id":"Guavas","ar":"جوافة","cat":"خضار وفاكهة","k":62.0,"p":0.8,"c":13.5,"f":0.5,"src":"FCT","units":[{"l":"ثمرة","g":100}]},{"id":"Figs","ar":"تين","cat":"خضار وفاكهة","k":72.0,"p":1.3,"c":15.8,"f":0.4,"src":"FCT","units":[{"l":"ثمرة","g":50}]},{"id":"Cantaloupe","ar":"كنتالوب","cat":"خضار وفاكهة","k":33.0,"p":0.8,"c":7.3,"f":0.1,"src":"FCT","units":[{"l":"شريحة","g":160}]},{"id":"Melons","ar":"شمام","cat":"خضار وفاكهة","k":30.0,"p":0.8,"c":6.3,"f":0.2,"src":"FCT","units":[{"l":"شريحة","g":160}]},{"id":"pomegranate","ar":"رمان","cat":"خضار وفاكهة","k":68.0,"p":0.7,"c":15.5,"f":0.4,"src":"FCT","units":[{"l":"ثمرة","g":150}]},{"id":"Apricots","ar":"مشمش","cat":"خضار وفاكهة","k":58.0,"p":0.9,"c":12.7,"f":0.4,"src":"FCT","units":[{"l":"3 حبات","g":105}]},{"id":"Dates,dried (Agwa)","ar":"عجوة","cat":"خضار وفاكهة","k":315.0,"p":2.3,"c":75.3,"f":0.5,"src":"FCT","units":[{"l":"3 حبات","g":24}]},{"id":"Peanuts","ar":"فول سوداني","cat":"سناكس وحلويات","k":585.0,"p":26.4,"c":18.8,"f":44.9,"src":"FCT","units":[{"l":"حفنة","g":30}]},{"id":"Almonds","ar":"لوز","cat":"سناكس وحلويات","k":640.0,"p":17.6,"c":16.8,"f":55.8,"src":"FCT","units":[{"l":"حفنة","g":30}]},{"id":"Walnuts","ar":"عين جمل","cat":"سناكس وحلويات","k":695.0,"p":14.7,"c":13.0,"f":64.9,"src":"FCT","units":[{"l":"حفنة","g":30}]},{"id":"pistachio nuts","ar":"فستق","cat":"سناكس وحلويات","k":631.0,"p":20.9,"c":15.1,"f":54.1,"src":"FCT","units":[{"l":"حفنة","g":30}]},{"id":"Chocolate, milk","ar":"شوكولاتة باللبن","cat":"سناكس وحلويات","k":513.0,"p":8.0,"c":59.5,"f":27.0,"src":"FCT","units":[{"l":"قطعة","g":25},{"l":"بار","g":45}]},{"id":"Biscuit,plain","ar":"بسكويت سادة","cat":"سناكس وحلويات","k":438.0,"p":9.6,"c":73.3,"f":11.8,"src":"FCT","units":[{"l":"قطعة","g":12},{"l":"3 قطع","g":36}]},{"id":"Oriental Basbusa","ar":"بسبوسة","cat":"سناكس وحلويات","k":355.0,"p":4.9,"c":70.3,"f":6.0,"src":"FCT","units":[{"l":"قطعة","g":60}]},{"id":"Oriental Kunafa Cream","ar":"كنافة بالقشطة","cat":"سناكس وحلويات","k":361.0,"p":3.0,"c":54.5,"f":14.5,"src":"FCT","units":[{"l":"قطعة","g":80}]},{"id":"Oriental Baklava","ar":"بقلاوة","cat":"سناكس وحلويات","k":450.0,"p":4.8,"c":56.0,"f":23.0,"src":"FCT","units":[{"l":"قطعة","g":30}]},{"id":"Oriental Balah El-sham","ar":"بلح الشام","cat":"سناكس وحلويات","k":420.0,"p":5.3,"c":71.2,"f":12.7,"src":"FCT","units":[{"l":"قطعة","g":30}]},{"id":"Oriental Lukmet El-Kady","ar":"لقمة القاضي","cat":"سناكس وحلويات","k":396.0,"p":3.9,"c":73.7,"f":9.5,"src":"FCT","units":[{"l":"5 حبات","g":60}]},{"id":"Rice, pudding with milk","ar":"رز بلبن","cat":"سناكس وحلويات","k":129.0,"p":3.3,"c":23.1,"f":2.6,"src":"FCT","units":[{"l":"طبق صغير","g":150}]},{"id":"Candy, semsemia","ar":"سمسمية","cat":"سناكس وحلويات","k":443.0,"p":6.0,"c":77.7,"f":12.0,"src":"FCT","units":[{"l":"قطعة","g":30}]},{"id":"Juice, Orange.","ar":"عصير برتقان","cat":"مشروبات","k":46.0,"p":0.6,"c":10.4,"f":0.2,"src":"FCT","units":[{"l":"كوباية","g":200}]},{"id":"Juice, Sugarcane","ar":"عصير قصب","cat":"مشروبات","k":45.0,"p":0.0,"c":11.3,"f":0.0,"src":"FCT","units":[{"l":"كوباية","g":200}]},{"id":"Carbonated, soft drinks","ar":"كولا / بيبسي","cat":"مشروبات","k":42.0,"p":0.0,"c":10.6,"f":0.0,"src":"FCT","units":[{"l":"كوباية","g":200},{"l":"كانز","g":330}]},{"id":"usda-168930","ar":"أرز أبيض مطبوخ","cat":"غدا","k":130,"p":2.4,"c":28.6,"f":0.2,"src":"USDA 168930","units":[{"l":"كوباية","g":160},{"l":"طبق صغير","g":200}]},{"id":"usda-169751","ar":"مكرونة مسلوقة (سادة)","cat":"غدا","k":157,"p":5.8,"c":30.6,"f":0.9,"src":"USDA 169751","units":[{"l":"طبق صغير","g":200},{"l":"طبق","g":320}]},{"id":"Cucumber","ar":"خيار","cat":"خضار وفاكهة","k":16,"p":0.7,"c":4.1,"f":0.1,"src":"FCT","units":[{"l":"حبة","g":100}]},{"id":"Oriental Eish Saraya ( cream)","ar":"عيش السرايا","cat":"سناكس وحلويات","k":426,"p":2.5,"c":75.9,"f":12.5,"src":"FCT","units":[{"l":"قطعة","g":80}]}];
+const MEALS = [["breakfast","فطار"],["lunch","غدا"],["dinner","عشا"],["snack","سناكس"]];
+const LS = "akhaf_v1";
+
+/* ---------- state ---------- */
+let S = loadState();
+function loadState(){
+  try{ const o = JSON.parse(localStorage.getItem(LS)||"{}"); return o && typeof o==="object" ? o : {}; }catch(e){ return {}; }
+}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ toast("مش قادر أحفظ على المتصفح"); } }
+function ensure(){
+  S.profile = S.profile || null;
+  S.weights = S.weights || [];
+  S.days = S.days || {};
+  return S;
+}
+ensure();
+
+/* ---------- helpers ---------- */
+const AR_D = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const AR_M = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function dkey(d){ d = d||new Date(); const m=String(d.getMonth()+1).padStart(2,"0"), dd=String(d.getDate()).padStart(2,"0"); return d.getFullYear()+"-"+m+"-"+dd; }
+function fmtDate(k){ const [y,m,d]=k.split("-").map(Number); const dt=new Date(y,m-1,d); return AR_D[dt.getDay()]+" "+d+" "+AR_M[m-1]; }
+function num(n){ return Math.round(n).toLocaleString("en-US"); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function norm(s){ return String(s).toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/\s+/g," ").trim(); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+function byId(id){ return FOODS.find(f=>f.id===id); }
+
+/* ---------- target ---------- */
+function bmr(p){
+  const base = 10*p.w0 + 6.25*p.height - 5*p.age;
+  return p.sex==="m" ? base + 5 : base - 161;
+}
+const ACT = { low:1.2, light:1.375, mid:1.55, high:1.725 };
+const ACT_AR = { low:"قاعد أغلب الوقت", light:"حركة خفيفة / مشي بسيط", mid:"رياضة 3–5 أيام", high:"رياضة كل يوم / شغل بمجهود" };
+function computeTarget(p){
+  const tdee = bmr(p)*ACT[p.act||"low"];
+  const floor = p.sex==="m" ? 1500 : 1200;
+  const t = Math.max(tdee-500, floor);
+  return { tdee:Math.round(tdee), target:Math.round(t/10)*10 };
+}
+
+/* ---------- day helpers ---------- */
+function day(k){ const d=S.days[k]; return d && d.items ? d : {items:[]}; }
+function dayTotals(k){
+  const it = day(k).items;
+  return it.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{k:0,p:0,c:0,f:0});
+}
+function addEntry(k, meal, food, unitIdx, qty){
+  const u = food.units[unitIdx];
+  const grams = Math.round(u.g*qty);
+  const f = grams/100;
+  const e = {id:food.id, ar:food.ar, unit:u.l, qty, g:grams,
+             k:Math.round(food.k*f), p:+(food.p*f).toFixed(1), c:+(food.c*f).toFixed(1), f:+(food.f*f).toFixed(1), meal};
+  S.days[k] = day(k); S.days[k].items.push(e); save();
+}
+
+/* ---------- render: today ---------- */
+let tab = "today";
+function render(){
+  document.getElementById("todayLbl").textContent = fmtDate(dkey());
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  const app = document.getElementById("app");
+  if(!S.profile){ app.innerHTML = viewOnboarding(); return; }
+  if(tab==="today") app.innerHTML = viewToday();
+  else if(tab==="weight") app.innerHTML = viewWeight();
+  else app.innerHTML = viewAbout();
+  if(tab==="weight") drawChart();
+}
+
+function ringSvg(pct, over){
+  const R=54, C=2*Math.PI*R;
+  const p = Math.max(0, Math.min(1, pct));
+  const col = over ? "var(--warn)" : "var(--acc)";
+  return `<svg width="132" height="132" viewBox="0 0 132 132">
+    <circle cx="66" cy="66" r="${R}" fill="none" stroke="#e9efeb" stroke-width="12"/>
+    <circle cx="66" cy="66" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"
+      stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}"/>
+  </svg>`;
+}
+
+function viewToday(){
+  const k = dkey();
+  const t = dayTotals(k);
+  const target = S.profile.target;
+  const over = t.k > target;
+  const left = target - t.k;
+  const pct = target>0 ? t.k/target : 0;
+  const d = day(k);
+  let mealsHtml = "";
+  for(const [mid, mname] of MEALS){
+    const items = d.items.filter(x=>x.meal===mid);
+    const sum = items.reduce((a,x)=>a+x.k,0);
+    mealsHtml += `<div class="meal">
+      <div class="meal-head">
+        <div><span class="nm">${mname}</span> <span class="kc">${sum?num(sum)+" سعر":""}</span></div>
+        <button data-add="${mid}">+ ضيف</button>
+      </div>
+      ${items.length ? items.map((x,i)=>`
+        <div class="eitem">
+          <div class="t"><b>${esc(x.ar)}</b><span>${esc(x.unit)}${x.qty>1?" × "+x.qty:""} · ${x.g} جم · بروتين ${x.p} جم</span></div>
+          <div class="k">${num(x.k)}</div>
+          <button class="del" data-del="${mid}:${i}" aria-label="مسح">✕</button>
+        </div>`).join("") : `<div class="empty">لسه مفيش حاجة مسجلة</div>`}
+    </div>`;
+  }
+  const startW = S.profile.w0, goalW = S.profile.wGoal;
+  const curW = S.weights.length ? S.weights[S.weights.length-1].w : startW;
+  const nm = (S.profile.name||"وليد").split(" ")[0];
+  const lostNow = Math.max(0, +(S.profile.w0 - curW).toFixed(1));
+  return `
+  <div class="card">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <div>
+        <div style="font-size:19px;font-weight:900">أهلاً ${esc(nm)} 👋</div>
+        <div class="muted" style="font-size:13px">من ${S.profile.w0} كجم ← ${S.profile.wGoal} كجم${lostNow>0?" · نزلت "+lostNow+" كجم":""}</div>
+      </div>
+      <button class="btn sec" data-share="1" style="width:auto;padding:9px 12px;font-size:13px;white-space:nowrap">شارك تقدمك</button>
+    </div>
+    <div class="ringwrap">
+      <div class="ring">${ringSvg(pct, over)}
+        <div class="mid"><b style="color:${over?'var(--warn)':'var(--ink)'}">${num(Math.abs(left))}</b><span>${over?"سعر زيادة":"سعر فاضل"}</span></div>
+      </div>
+      <div class="kstats">
+        <div class="kstat"><b>${num(t.k)}</b><span>اتاكل النهاردة</span></div>
+        <div class="kstat"><b>${num(target)}</b><span>هدفك اليومي</span></div>
+        <div class="kstat"><b>${(startW-curW>0?startW-curW:0).toFixed(1)} كجم</b><span>نزلته من ${startW} كجم</span></div>
+        <div class="kstat"><b>${num(goalW)} كجم</b><span>هدف الوزن</span></div>
+      </div>
+    </div>
+    <div class="macros">
+      <div class="macro"><b>${Math.round(t.p)} جم</b><span>بروتين</span></div>
+      <div class="macro"><b>${Math.round(t.c)} جم</b><span>كارب</span></div>
+      <div class="macro"><b>${Math.round(t.f)} جم</b><span>دهون</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>أكل النهاردة</h2>
+    ${mealsHtml}
+  </div>
+  <div class="card" style="display:flex;gap:10px;align-items:center">
+    <div style="font-size:12px;font-weight:800;color:var(--acc);white-space:nowrap">نصيحة النهاردة</div>
+    <div style="font-size:14px">${esc(tipOfDay())}</div>
+  </div>
+  <div class="note">الحساب تقديري، والأرقام من جداول منشورة. التفاصيل في صفحة «الأرقام».</div>
+  `;
+}
+
+/* ---------- render: weight ---------- */
+function viewWeight(){
+  const p = S.profile;
+  const ws = S.weights;
+  const cur = ws.length ? ws[ws.length-1].w : p.w0;
+  const lost = p.w0 - cur;
+  const total = p.w0 - p.wGoal;
+  const prog = total>0 ? Math.max(0, Math.min(1, lost/total)) : 0;
+  const remaining = Math.max(0, cur - p.wGoal);
+  const h = p.height/100;
+  const bmi = h>0 ? cur/(h*h) : 0;
+  const hist = ws.slice().reverse().slice(0,14).map((x,i)=>`
+    <div class="hist"><span>${fmtDate(x.d)}</span><b>${x.w} كجم</b>
+    <button data-delw="${x.d}" aria-label="مسح">✕</button></div>`).join("");
+  return `
+  <div class="card">
+    <div class="wgrid">
+      <div class="wcell"><b>${cur}</b><span>وزنك الحالي</span></div>
+      <div class="wcell"><b style="color:var(--acc)">${lost>0?"−"+lost.toFixed(1):"0"}</b><span>كجم نزلتها</span></div>
+      <div class="wcell"><b>${remaining.toFixed(1)}</b><span>كجم للهدف</span></div>
+    </div>
+    <div class="bar"><i style="width:${(prog*100).toFixed(1)}%"></i></div>
+    <small class="muted">${prog>=1?"وصلت للهدف 👏":`خلصت ${Math.round(prog*100)}% من الطريق لوزن ${p.wGoal} كجم`}</small>
+    ${prog>=0.5&&prog<1?`<div class="note" style="margin-top:10px">عدّيت نص الطريق يا ${esc((p.name||"وليد").split(" ")[0])} — اللي فاضل أقل من اللي عدّى.</div>`:""}
+    <button class="btn sec" data-share="1" style="margin-top:12px">شارك كارت تقدمك</button>
+  </div>
+  <div class="card">
+    <h2>سجّل وزنك النهاردة</h2>
+    <div style="display:flex;gap:8px">
+      <input type="number" inputmode="decimal" step="0.1" min="30" max="300" id="wInput" placeholder="الوزن بالكيلو" value="${cur}">
+      <button class="btn" style="width:auto;padding-inline:20px" id="wSave">سجّل</button>
+    </div>
+    <small class="muted" style="display:block;margin-top:8px">أحسن وقت: الصبح بعد ما تصحى وقبل الفطار.</small>
+  </div>
+  <div class="card">
+    <h2>رسم التقدم</h2>
+    <svg class="chart" id="chart" viewBox="0 0 320 150" preserveAspectRatio="none" role="img" aria-label="رسم تغير الوزن"></svg>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px">
+      <span>${ws.length?fmtDate(ws[0].d):""}</span><span>${ws.length?fmtDate(ws[ws.length-1].d):""}</span>
+    </div>
+    <div style="margin-top:10px" class="muted">مؤشر كتلة الجسم (BMI): <b>${bmi?bmi.toFixed(1):"—"}</b>
+      ${bmi?`<span class="tag">${bmi<18.5?"أقل من الطبيعي":bmi<25?"داخل الطبيعي":bmi<30?"زيادة":"سمنة"}</span>`:""}</div>
+    <small class="muted" style="display:block;margin-top:6px">مؤشر تقريبي، ومش بياخد في حسبانه العضل ولا الدهون.</small>
+  </div>
+  <div class="card">
+    <h2>آخر التسجيلات</h2>
+    ${hist || `<div class="empty">لسه مسجلتش وزنك</div>`}
+  </div>`;
+}
+
+function drawChart(){
+  const svg = document.getElementById("chart"); if(!svg) return;
+  const ws = S.weights.slice(-30);
+  const p = S.profile;
+  if(ws.length===0){
+    svg.innerHTML = `<text x="160" y="75" text-anchor="middle" fill="#8a9a92" font-size="12">سجّل وزنك عشان يبدأ الرسم</text>`;
+    return;
+  }
+  const W=320,H=150,pad={t:12,r:10,b:12,l:10};
+  let vals = ws.map(x=>x.w);
+  let mn = Math.min(...vals), mx = Math.max(...vals);
+  const spread = Math.max(1, mx-mn);
+  const goalIn = p.wGoal >= mn - spread*1.6;
+  if(goalIn){ mn = Math.min(mn, p.wGoal); mx = Math.max(mx, p.wGoal); }
+  if(mx-mn<2){ mx+=1; mn-=1; }
+  const pad2 = (mx-mn)*0.12; mn-=pad2; mx+=pad2;
+  const X = i => pad.l + (ws.length===1? (W-pad.l-pad.r)/2 : i*(W-pad.l-pad.r)/(ws.length-1));
+  const Y = v => pad.t + (mx-v)*(H-pad.t-pad.b)/(mx-mn);
+  const yGoal = Y(p.wGoal);
+  const pts = ws.map((x,i)=>[X(i),Y(x.w)]);
+  const line = pts.map((pt,i)=>(i?"L":"M")+pt[0].toFixed(1)+" "+pt[1].toFixed(1)).join(" ");
+  const area = pts.length>1 ? line+` L${pts[pts.length-1][0].toFixed(1)} ${H-pad.b} L${pts[0][0].toFixed(1)} ${H-pad.b} Z` : "";
+  svg.innerHTML = `
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f7a4d" stop-opacity=".22"/><stop offset="100%" stop-color="#0f7a4d" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${goalIn?`<line x1="${pad.l}" y1="${yGoal.toFixed(1)}" x2="${W-pad.r}" y2="${yGoal.toFixed(1)}" stroke="#b9c7bf" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="${W-pad.r}" y="${(yGoal-4).toFixed(1)}" text-anchor="end" font-size="9" fill="#8a9a92">هدف ${p.wGoal}</text>`
+    :`<text x="${pad.l}" y="${H-2}" font-size="9" fill="#8a9a92">الهدف ${p.wGoal} كجم — لسه تحت</text>`}
+    ${area?`<path d="${area}" fill="url(#g1)"/>`:""}
+    ${pts.length>1?`<path d="${line}" fill="none" stroke="#0f7a4d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:""}
+    ${pts.map(pt=>`<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="3" fill="#0f7a4d"/>`).join("")}`;
+}
+
+/* ---------- render: about ---------- */
+function viewAbout(){
+  const p = S.profile;
+  const c = computeTarget(p);
+  return `
+  <div class="card">
+    <h2>هدفك اليومي جاي منين؟</h2>
+    <div class="muted" style="font-size:14px">
+      بنحسب احتياجك الأساسي بمعادلة Mifflin-St Jeor (منشورة في المجلات الطبية وبتستخدمها تطبيقات كتير)،
+      بعدين بنضرب في معامل الحركة، وبنشيل ٥٠٠ سعر يوميًا. الناتج عندك:
+    </div>
+    <div class="wgrid" style="margin-top:12px">
+      <div class="wcell"><b>${num(c.tdee)}</b><span>احتياجك اليومي (تقديري)</span></div>
+      <div class="wcell"><b>${num(p.target)}</b><span>هدفك اللي ماشي عليه</span></div>
+      <div class="wcell"><b>${Math.round(p.target/4)} جم</b><span>أقل بروتين مقترح*</span></div>
+    </div>
+    <label class="fld" style="margin-top:14px"><span>لو عايز تغيّر هدف السعرات بإيدك</span>
+      <div style="display:flex;gap:8px">
+        <input type="number" id="tEdit" value="${p.target}" min="1000" max="5000" step="10">
+        <button class="btn" style="width:auto;padding-inline:18px" id="tSave">احفظ</button>
+      </div>
+    </label>
+    <small class="muted">* رقم تقريبي للبروتين (٢٥٪ من السعرات) وده مش وصفة، لو بتتمرن كتير ممكن تحتاج أكتر.</small>
+  </div>
+
+  <div class="card">
+    <h2>مصادر الأرقام</h2>
+    <div class="muted" style="font-size:13px;margin-bottom:8px">كل سعر حراري وبروتين في التطبيق متاخد من جدول منشور، ومفيش رقم متخمن. القيم لكل ١٠٠ جرام، والتطبيق بيحسب على حسب الكمية اللي بتدخلها.</div>
+    <div class="src"><b>جداول التركيب الكيميائي للأغذية المصرية — المعهد القومي للتغذية (مصر)</b>
+      <span class="muted">Food Composition Tables for Egypt, National Nutrition Institute — معظم الأكل المصري هنا (فول، طعمية، كشري، ملوخية، محشي، فراخ، ألبان، حلويات مصرية).</span>
+      <a href="https://www.fao.org/infoods/infoods/tables-and-databases/egypt/ar/" target="_blank" rel="noopener">fao.org/infoods — Egypt</a></div>
+    <div class="src"><b>USDA FoodData Central</b>
+      <span class="muted">للأرز الأبيض المطبوخ والمكرونة المسلوقة (الأرقام الناقصة في الجدول المصري).</span>
+      <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">fdc.nal.usda.gov</a></div>
+    <div class="src"><b>معادلة Mifflin-St Jeor</b>
+      <span class="muted">لحساب احتياجك الأساسي من السعرات.</span>
+      <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/2305711</a></div>
+    <div class="src"><b>حدود السعرات المنخفضة</b>
+      <span class="muted">التطبيق مش بينزل بهدفك تحت ١٥٠٠ سعر (راجل) أو ١٢٠٠ (ست) في اليوم، حسب التوصيات المنشورة للحمية منخفضة السعرات.</span></div>
+  </div>
+
+  <div class="card">
+    <h2>أوزان الحصص</h2>
+    <div class="muted" style="font-size:14px">
+      الحصص (رغيف، طبق، كوباية، ملعقة) أوزانها تقديرية شائعة عشان تسجل بسرعة. لو عايز دقة أعلى، عدّل الجرامات اللي بتظهر تحت اسم الأكل.
+      السعرات نفسها محسوبة من الجدول على الوزن اللي انت مدخله بالظبط.
+    </div>
+  </div>
+
+  <div class="danger">
+    <b>مهم:</b> التطبيق ده مساعد لحساب السعرات وتتبع الوزن، ومش بديل دكتور أو أخصائي تغذية.
+    لو عندك مرض مزمن (سكر، ضغط، كلى، قلب) أو بتاخد دوا، أو حامل/مرضع، استشير دكتورك قبل أي نظام.
+    ولو حسيت بدوخة أو تعب شديد، وقف وكلم دكتور.
+  </div>
+
+  <div class="card">
+    <h2>بياناتك</h2>
+    <div class="muted" style="font-size:14px">كل حاجة محفوظة على المتصفح بتاعك بس (localStorage). مفيش تسجيل ولا سيرفر ولا حد بيشوف بياناتك. لو مسحت بيانات المتصفح هتروح.</div>
+    <button class="btn ghost" style="margin-top:12px" id="resetAll">امسح كل بياناتي وابدأ من جديد</button>
+  </div>
+  <div style="height:8px"></div>`;
+}
+
+/* ---------- onboarding ---------- */
+let ob = {sex:"m", act:"low"};
+function viewOnboarding(){
+  const p = ob;
+  return `
+  <div class="card onb">
+    <h1>أهلاً وليد 👋</h1>
+    <p class="sub">التطبيق ده اتعمل مخصوص ليك يا وليد حسين. بتسجل أكلك ووزنك، وهو بيحسبلك ويفكرك إنك ماشي صح. من غير تسجيل، وبيشتغل على أي موبايل.</p>
+    <label class="fld"><span>اسمك (اختياري)</span><input type="text" id="oName" placeholder="اسمك" value="${p.name?esc(p.name):"وليد حسين"}"></label>
+    <label class="fld"><span>النوع</span>
+      <div class="seg" id="oSex">
+        <button data-sex="m" class="${p.sex==="m"?"on":""}">راجل</button>
+        <button data-sex="f" class="${p.sex==="f"?"on":""}">ست</button>
+      </div>
+    </label>
+    <label class="fld"><span>السن</span><input type="number" id="oAge" inputmode="numeric" placeholder="مثلاً 32" value="${p.age||""}"></label>
+    <label class="fld"><span>الطول (سم)</span><input type="number" id="oH" inputmode="numeric" placeholder="مثلاً 175" value="${p.height||""}"></label>
+    <label class="fld"><span>وزنك الحالي (كجم)</span><input type="number" id="oW" inputmode="decimal" step="0.1" placeholder="مثلاً 95" value="${p.w0||""}"></label>
+    <label class="fld"><span>الوزن اللي عايز توصله (كجم)</span><input type="number" id="oWG" inputmode="decimal" step="0.1" placeholder="مثلاً 80" value="${p.wGoal||""}"></label>
+    <label class="fld"><span>حركتك في اليوم</span>
+      <select id="oAct">
+        ${Object.keys(ACT_AR).map(k=>`<option value="${k}" ${p.act===k?"selected":""}>${ACT_AR[k]}</option>`).join("")}
+      </select>
+    </label>
+    <button class="btn" id="oStart" style="margin-top:10px">يلا نبدأ</button>
+    <small class="muted" style="display:block;margin-top:10px">التطبيق مساعد لحساب السعرات وتتبع الوزن، مش بديل دكتور أو أخصائي تغذية.</small>
+  </div>`;
+}
+
+/* ---------- Egyptian cheers ---------- */
+const CHEERS_KG = [
+  "كيلو كامل طار منك! استمر يا بطل",
+  "كيلو ورا كيلو، والدنيا بتحلى",
+  "الجينز القديم بيقولك: تعالى يا وليد",
+  "الميزان بقى بيبتسملك",
+  "كده بنكسب الجولة، ومش آخر جولة",
+  "كيلو خلاص في السليم، عقبال اللي بعده",
+  "المرايا بتقولك: شكلك بقى أرتب",
+  "كيلو طار ومحدش خد باله غير الميزان"
+];
+const CHEERS_HALF = [
+  "نص الطريق عدّى! ده مش هزار، ده شغل حقيقي",
+  "خلاص، نص المشوار وراك — واللي جاي أحلى",
+  "وصلت النص يا وليد، والكلام بقى أرقام على الأرض"
+];
+const TIPS = [
+  "قاعدة بسيطة: نص الطبق خضار، وربع بروتين، وربع نشويات.",
+  "اشرب كوباية مية قبل الأكل بنص ساعة — بتقلل اللي بتاكله من غير حرمان.",
+  "الفول والطعمية مشكلة لو مشيت ورا العيش كله. خد رغيف واحد وارتاح.",
+  "المشي نص ساعة بعد العشا بيفرق أكتر من أي حاجة معقدة.",
+  "متقيسش نفسك كل يوم. مرة أو مرتين في الأسبوع كفاية.",
+  "الفراخ المشوية والسمك المشوي أصدقائك في أي عزومة.",
+  "لو خرجت عن الهدف يوم، اليوم اللي بعده عادي — مش نهاية الدنيا.",
+  "الكشري مش عدوك، الكمية هي اللي بتفرق.",
+  "النوم الكفاية بيسهل الدايت أكتر مما تتخيل.",
+  "سجّل الأكل قبل ما تاكله، مش بعده — بتقرر أحسن."
+];
+function tipOfDay(){
+  const d = new Date();
+  const day = Math.floor((d - new Date(d.getFullYear(),0,0))/86400000);
+  return TIPS[day % TIPS.length];
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+function showCelebration(kind, kg){
+  const box = document.getElementById("celeBox");
+  const p = S.profile;
+  const nm = (p.name||"وليد").split(" ")[0];
+  const total = p.w0 - p.wGoal;
+  const cur = S.weights.length ? S.weights[S.weights.length-1].w : p.w0;
+  const prog = total>0 ? Math.max(0,Math.min(1,(p.w0-cur)/total)) : 0;
+  const isHalf = kind==="half";
+  const msg = isHalf ? pick(CHEERS_HALF) : pick(CHEERS_KG);
+  const sparks = ["🎉","✨","👏","💚","🔥","🌟"].map((e,i)=>
+    `<span class="spark" style="top:${8+Math.random()*70}%;left:${6+Math.random()*84}%;animation-delay:${(i*0.08).toFixed(2)}s">${e}</span>`).join("");
+  box.innerHTML = `${sparks}
+    <div class="em">${isHalf?"🏆":"🎉"}</div>
+    <div class="big">${isHalf?"نص الطريق":("− "+kg+" كجم")}</div>
+    <div class="msg">${esc(msg)}</div>
+    <div class="sub">${isHalf?`نزلت ${(p.w0-cur).toFixed(1)} كجم من ${p.w0} — خلصت ${Math.round(prog*100)}% من هدفك`:`ده رقم حقيقي على الميزان يا ${esc(nm)}، مش كلام`}</div>
+    <div class="row">
+      <button class="btn" data-share="1">شارك الفرحة</button>
+      <button class="btn ghost" id="celeClose">كمّل</button>
+    </div>`;
+  document.getElementById("cele").classList.add("open");
+  document.getElementById("celeClose").onclick = ()=>document.getElementById("cele").classList.remove("open");
+  const sh = box.querySelector("[data-share]"); if(sh) sh.onclick = ()=>openShare();
+}
+function maybeCelebrate(){
+  const p = S.profile; S.meta = S.meta || {celebrated:0, half:false};
+  const cur = S.weights.length ? S.weights[S.weights.length-1].w : p.w0;
+  const lost = p.w0 - cur;
+  const total = p.w0 - p.wGoal;
+  const prog = total>0 ? lost/total : 0;
+  const whole = Math.floor(lost + 1e-9);
+  if(prog>=0.5 && !S.meta.half){ S.meta.half = true; S.meta.celebrated = Math.max(S.meta.celebrated||0, whole); save(); showCelebration("half"); return; }
+  if(whole > (S.meta.celebrated||0)){ S.meta.celebrated = whole; save(); showCelebration("kg", whole); }
+}
+
+/* ---------- share card ---------- */
+let cardNumbers = true;
+function drawCard(withNumbers){
+  const p = S.profile;
+  const cur = S.weights.length ? S.weights[S.weights.length-1].w : p.w0;
+  const lost = Math.max(0, p.w0 - cur);
+  const total = p.w0 - p.wGoal;
+  const prog = total>0 ? Math.max(0,Math.min(1,lost/total)) : 0;
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0,0,1080,1080);
+  g.addColorStop(0,"#0f7a4d"); g.addColorStop(1,"#0a4b32");
+  x.fillStyle = g; x.fillRect(0,0,1080,1080);
+  x.fillStyle = "rgba(255,255,255,.06)";
+  for(let i=0;i<9;i++){ x.beginPath(); x.arc(80+i*120, 130+((i*137)%800), 46+((i*31)%70), 0, Math.PI*2); x.fill(); }
+  // white panel
+  const r=44, px=70, py=190, pw=940, ph=700;
+  x.fillStyle="#ffffff"; x.beginPath();
+  x.moveTo(px+r,py); x.arcTo(px+pw,py,px+pw,py+ph,r); x.arcTo(px+pw,py+ph,px,py+ph,r);
+  x.arcTo(px,py+ph,px,py,r); x.arcTo(px,py,px+pw,py,r); x.closePath(); x.fill();
+  x.direction="rtl"; x.textAlign="center";
+  x.fillStyle="#ffffff"; x.font="700 46px Tahoma, Arial, sans-serif";
+  x.fillText("أخف", 540, 104);
+  x.fillStyle="#ffffff"; x.font="600 34px Tahoma, Arial, sans-serif";
+  x.fillText("متابعة الوزن والسعرات", 540, 148);
+  x.fillStyle="#12211b"; x.font="700 62px Tahoma, Arial, sans-serif";
+  x.fillText("وليد حسين", 540, 300);
+  x.fillStyle="#0f7a4d"; x.font="900 96px Tahoma, Arial, sans-serif";
+  x.fillText(withNumbers ? `نزل ${lost.toFixed(lost%1?1:0)} كجم` : "ماشي في الطريق صح", 540, 420);
+  x.fillStyle="#68796f"; x.font="500 36px Tahoma, Arial, sans-serif";
+  x.fillText(withNumbers ? `من ${p.w0} كجم ← ${p.wGoal} كجم` : "هدف محدد وماشي عليه", 540, 486);
+  // progress bar
+  const bx=170, by=560, bw=740, bh=34;
+  x.fillStyle="#e9efeb"; x.beginPath(); x.roundRect ? x.roundRect(bx,by,bw,bh,17) : x.rect(bx,by,bw,bh); x.fill();
+  x.fillStyle="#0f7a4d"; x.beginPath();
+  const fw = Math.max(18, bw*prog);
+  x.roundRect ? x.roundRect(bx+bw-fw,by,fw,bh,17) : x.rect(bx+bw-fw,by,fw,bh); x.fill();
+  x.fillStyle="#68796f"; x.font="600 32px Tahoma, Arial, sans-serif";
+  x.fillText(withNumbers ? `خلصت ${Math.round(prog*100)}% من الهدف` : "خطوة ورا خطوة", 540, 650);
+  x.fillStyle="#12211b"; x.font="700 40px Tahoma, Arial, sans-serif";
+  x.fillText(pick(["كمّل يا بطل","الجاي أحلى","ماشي صح","عاش يا وليد"]), 540, 790);
+  x.fillStyle="#68796f"; x.font="500 30px Tahoma, Arial, sans-serif";
+  x.fillText("أخف — تطبيق متابعة الوزن", 540, 960);
+  return c;
+}
+function openShare(){
+  cardNumbers = true;
+  const box = document.getElementById("shareBox");
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <b style="font-size:16px">كارت تقدمك</b>
+      <button id="shClose" style="background:none;border:0;font-size:22px;color:#68796f;cursor:pointer">✕</button>
+    </div>
+    <img id="cardImg" alt="كارت التقدم">
+    <label class="toggle"><input type="checkbox" id="shNumbers" checked> اكتب الأرقام (الوزن والكيلوات)</label>
+    <button class="btn" id="shSend">ابعت على واتساب</button>
+    <button class="btn ghost" id="shSave" style="margin-top:8px">حمّل الصورة</button>
+    <small class="muted" style="display:block;margin-top:10px">لو شلت علامة الأرقام، الكارت بيطلع من غير وزن ولا كيلوات — الاسم والتقدم بس.</small>`;
+  const refresh = ()=>{
+    const c = drawCard(cardNumbers);
+    document.getElementById("cardImg").src = c.toDataURL("image/png");
+    box._canvas = c;
+  };
+  refresh();
+  document.getElementById("shClose").onclick = ()=>document.getElementById("shareOv").classList.remove("open");
+  document.getElementById("shNumbers").onchange = e=>{ cardNumbers = e.target.checked; refresh(); };
+  document.getElementById("shSave").onclick = ()=>{
+    const a = document.createElement("a");
+    a.href = box._canvas.toDataURL("image/png"); a.download = "akhaf-walid.png"; a.click();
+  };
+  document.getElementById("shSend").onclick = async ()=>{
+    const canvas = box._canvas;
+    const blob = await new Promise(res=>canvas.toBlob(res,"image/png"));
+    const file = new File([blob], "akhaf-walid.png", {type:"image/png"});
+    const text = "تقدمي في تطبيق أخف 💚";
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], text}); return; }
+      catch(e){ if(e && e.name==="AbortError") return; }
+    }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="akhaf-walid.png"; a.click();
+    toast("الصورة اتحملت — ابعتها من المعرض");
+  };
+  document.getElementById("shareOv").classList.add("open");
+}
+
+/* ---------- add-food sheet ---------- */
+let sheetState = {step:"list", q:"", cat:"all", meal:"breakfast", food:null, unit:0, qty:1};
+function openSheet(meal){
+  sheetState = {step:"list", q:"", cat:"all", meal:meal||"breakfast", food:null, unit:0, qty:1};
+  document.getElementById("sheet").classList.add("open");
+  renderSheet();
+}
+function closeSheet(){ document.getElementById("sheet").classList.remove("open"); }
+function renderSheet(){
+  const st = sheetState;
+  const title = st.step==="list" ? "ضيف أكل" : st.food.ar;
+  document.getElementById("sheetTitle").textContent = title;
+  const body = document.getElementById("sheetBody");
+  if(st.step==="list"){
+    const cats = ["all", ...Array.from(new Set(FOODS.map(f=>f.cat)))];
+    const q = norm(st.q);
+    const list = FOODS.filter(f => (st.cat==="all"||f.cat===st.cat) && (!q || norm(f.ar).includes(q))).slice(0,80);
+    body.innerHTML = `
+      <input type="text" id="fSearch" placeholder="دوّر على الأكل… (فول، كشري، فراخ)" value="${esc(st.q)}" autocomplete="off">
+      <div class="chips" style="margin-top:10px">
+        ${cats.map(c=>`<button class="chip ${st.cat===c?"on":""}" data-cat="${c}">${c==="all"?"الكل":c}</button>`).join("")}
+      </div>
+      <div style="margin-top:6px">
+        ${list.map(f=>{
+          const u=f.units[0]; const kc=Math.round(f.k*u.g/100);
+          return `<div class="frow" data-food="${esc(f.id)}">
+            <div class="t"><b>${esc(f.ar)}</b><span>${esc(u.l)} (${u.g} جم) · بروتين ${(f.p*u.g/100).toFixed(1)} جم</span></div>
+            <div class="k">${num(kc)} سعر</div>
+          </div>`;
+        }).join("") || `<div class="empty">مفيش نتايج، جرّب كلمة تانية</div>`}
+      </div>`;
+    const inp = document.getElementById("fSearch");
+    inp.addEventListener("input", e=>{ st.q = e.target.value; const pos=e.target.selectionStart; renderSheet(); const n=document.getElementById("fSearch"); n.focus(); n.setSelectionRange(pos,pos); });
+    body.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ st.cat=b.dataset.cat; renderSheet(); });
+    body.querySelectorAll("[data-food]").forEach(r=>r.onclick=()=>{ st.food=byId(r.dataset.food); st.step="qty"; st.unit=0; st.qty=1; renderSheet(); });
+  } else {
+    const f = st.food, u = f.units[st.unit];
+    const g = Math.round(u.g*st.qty);
+    const k = Math.round(f.k*g/100);
+    const p = (f.p*g/100).toFixed(1), c=(f.c*g/100).toFixed(1), fa=(f.f*g/100).toFixed(1);
+    body.innerHTML = `
+      <div class="bigk"><b>${num(k)}</b><span>سعر حراري · ${g} جم</span></div>
+      <div class="macros" style="margin:10px 0 16px">
+        <div class="macro"><b>${p} جم</b><span>بروتين</span></div>
+        <div class="macro"><b>${c} جم</b><span>كارب</span></div>
+        <div class="macro"><b>${fa} جم</b><span>دهون</span></div>
+      </div>
+      <div class="chips" style="justify-content:center">
+        ${f.units.map((uu,i)=>`<button class="chip ${i===st.unit?"on":""}" data-unit="${i}">${esc(uu.l)} · ${uu.g} جم</button>`).join("")}
+      </div>
+      <div class="qtyrow">
+        <div class="stepper">
+          <button data-step="-1">−</button>
+          <input type="number" id="qtyIn" value="${st.qty}" min="0.5" step="0.5" inputmode="decimal">
+          <button data-step="1">+</button>
+        </div>
+      </div>
+      <div class="muted" style="text-align:center;font-size:12px">الوزن تقديري — تقدر تعدّل الكمية بالسهم</div>
+      <button class="btn" id="addNow" style="margin-top:16px">ضيف لل${MEALS.find(m=>m[0]===st.meal)[1]}</button>
+      <button class="btn ghost" id="backList" style="margin-top:8px">رجوع للقائمة</button>`;
+    body.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{ st.unit=+b.dataset.unit; renderSheet(); });
+    body.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{ st.qty=Math.max(0.5, st.qty + (+b.dataset.step)*0.5); renderSheet(); });
+    document.getElementById("qtyIn").addEventListener("change", e=>{ st.qty=Math.max(0.5, +e.target.value||1); renderSheet(); });
+    document.getElementById("addNow").onclick=()=>{ addEntry(dkey(), st.meal, f, st.unit, st.qty); closeSheet(); render(); toast("اتضاف: "+f.ar); };
+    document.getElementById("backList").onclick=()=>{ st.step="list"; renderSheet(); };
+  }
+}
+
+/* ---------- events ---------- */
+document.getElementById("sheetClose").onclick = closeSheet;
+document.getElementById("tabs").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-tab]"); if(!b) return;
+  tab = b.dataset.tab; render(); window.scrollTo({top:0});
+});
+document.getElementById("app").addEventListener("click", e=>{
+  const addBtn = e.target.closest("[data-add]");
+  if(addBtn){ openSheet(addBtn.dataset.add); return; }
+  const del = e.target.closest("[data-del]");
+  if(del){
+    const [meal, idx] = del.dataset.del.split(":");
+    const k = dkey(); const items = day(k).items;
+    const filtered = items.filter(x=>x.meal===meal);
+    const target = filtered[+idx];
+    S.days[k].items = items.filter(x=>x!==target); save(); render(); return;
+  }
+  const dw = e.target.closest("[data-delw]");
+  if(dw){ S.weights = S.weights.filter(x=>x.d!==dw.dataset.delw); save(); render(); return; }
+  if(e.target.closest("[data-share]")){ openShare(); return; }
+  if(e.target.id==="wSave"){
+    const v = parseFloat(document.getElementById("wInput").value);
+    if(!v || v<25 || v>350){ toast("اكتب وزن صح"); return; }
+    const k = dkey();
+    S.weights = S.weights.filter(x=>x.d!==k);
+    S.weights.push({d:k, w:+v.toFixed(1)});
+    S.weights.sort((a,b)=>a.d<b.d?-1:1); save(); render(); toast("اتسجل وزن النهاردة"); maybeCelebrate(); return;
+  }
+  if(e.target.id==="tSave"){
+    const v = parseInt(document.getElementById("tEdit").value,10);
+    if(!v || v<1000 || v>5000){ toast("اكتب رقم بين 1000 و5000"); return; }
+    S.profile.target = v; save(); render(); toast("تم"); return;
+  }
+  if(e.target.id==="resetAll"){
+    if(confirm("هتمسح كل بياناتك (الوزن والأكل). متأكد؟")){ localStorage.removeItem(LS); S={}; ensure(); tab="today"; render(); }
+    return;
+  }
+  // onboarding
+  const sexBtn = e.target.closest("[data-sex]");
+  if(sexBtn){
+    ob.sex = sexBtn.dataset.sex;
+    document.querySelectorAll("[data-sex]").forEach(b=>b.classList.toggle("on", b.dataset.sex===ob.sex));
+    return;
+  }
+  if(e.target.id==="oStart"){
+    const name=(document.getElementById("oName").value||"").trim();
+    const age=+document.getElementById("oAge").value, h=+document.getElementById("oH").value,
+          w0=+document.getElementById("oW").value, wg=+document.getElementById("oWG").value,
+          act=document.getElementById("oAct").value;
+    if(!(age>=12&&age<=100)) return toast("اكتب سن صح");
+    if(!(h>=120&&h<=220)) return toast("اكتب طول صح (بالسنتيمتر)");
+    if(!(w0>=30&&w0<=300)) return toast("اكتب وزن صح");
+    if(!(wg>=30&&wg<=300)) return toast("اكتب وزن الهدف صح");
+    if(wg>=w0) return toast("الوزن الهدف لازم يكون أقل من وزنك الحالي");
+    const p={name,sex:ob.sex,age,height:h,w0,wGoal:wg,act};
+    const c=computeTarget(p); p.target=c.target; p.tdee=c.tdee; p.created=dkey();
+    S.profile=p; S.weights=[{d:dkey(), w:w0}]; save(); tab="today"; render();
+    toast("هدفك اليومي "+num(p.target)+" سعر");
+    return;
+  }
+});
+render();
+</script>
+</body>
+</html>
